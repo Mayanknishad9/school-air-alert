@@ -6,19 +6,19 @@ Every evening at 6 PM, School Air Alert forecasts PM2.5 in Delhi during school h
 next day (7 AM to 2 PM). It tells principals, in Hindi or English, whether assembly, PE
 and break can stay outdoors.
 
-**[Open the live site](https://main.d3a50vkyiccbtm.amplifyapp.com)** · **[See a Severe-day example](https://main.d3a50vkyiccbtm.amplifyapp.com/?demo=1)**
+**[Open the live site](https://main.d3a50vkyiccbtm.amplifyapp.com)** · **[See a past-day example](https://main.d3a50vkyiccbtm.amplifyapp.com/?demo=1)**
 
 Built for the **Air track** of WeMakeDevs × AWS *Environmental Hacks*, part of the Bharat
 Builds Tour 2026.
 
 <table>
   <tr>
-    <td width="33%"><img src="docs/phone-severe-day.png" alt="Forecast for a Severe day: assembly, PE and break all moved indoors"></td>
+    <td width="33%"><img src="docs/phone-severe-day.png" alt="Forecast for a Very Poor day: assembly, PE and break all moved indoors"></td>
     <td width="33%"><img src="docs/phone-hindi.png" alt="The same forecast in Hindi"></td>
     <td><img src="docs/desktop.png" alt="The website on a laptop"></td>
   </tr>
   <tr>
-    <td align="center">A Severe day</td>
+    <td align="center">A Very Poor day</td>
     <td align="center">हिंदी</td>
     <td align="center">Laptop</td>
   </tr>
@@ -48,7 +48,9 @@ worst days. By the time the air is visibly bad, children are already at assembly
 
 The model was tested with blocked cross-validation by month. Each month was forecast by a
 model that never saw that month or the 7 days either side of it. The data covers 2,325
-station-days across 6 Delhi monitors, from Feb 2025 to Oct 2026.
+station-days (one monitor on one day, weekends included) across 6 Delhi monitors, from
+Feb 2025 to Oct 2026. It is not a walk-forward test: the model for a month is also trained on
+later months. All numbers come from `model/cv_predictions.csv`.
 
 | Forecast for tomorrow's school hours | Average error (µg/m³) | Right NAQI category | Bad days warned about (> 120) | Warnings that were right |
 |---|---|---|---|---|
@@ -56,22 +58,27 @@ station-days across 6 Delhi monitors, from Feb 2025 to Oct 2026.
 | Assuming tomorrow = today | 24.8 | 52% | 70% | 70% |
 | CAMS global model | 49.3 | 28% | 22% | 26% |
 
-**In the stubble-burning and winter season (Oct–Jan),** there were 267 school days with
+**In the stubble-burning and winter season (Oct–Jan),** there were 267 station-days with
 Very Poor or Severe air. School Air Alert warned about **236 of them (88%)** the evening
-before, and 86% of its warnings were right. The CAMS global model warned about **79 (30%)**.
+before, and 86% of its warnings were right. The CAMS global model warned about **79 (30%)**,
+and 90% of its warnings were right: it rarely warns, but is seldom wrong when it does.
 
-![Bad school days warned about the evening before: School Air Alert 236 of 267, assuming tomorrow = today 222, CAMS 79](docs/results-bad-days.png)
+![Bad station-days warned about the evening before: School Air Alert 236 of 267, assuming tomorrow = today 222, CAMS 79](docs/results-bad-days.png)
 
 ![Forecast vs measured PM2.5 at Anand Vihar, Oct–Dec 2025: School Air Alert tracks the measured line; CAMS stays far below](docs/results-forecast-vs-measured.png)
 
-**Example.** On the evening of 12 Nov 2025 it would have forecast *Severe* air for the
-next school day at Alipur, Anand Vihar and R K Puram (334, 327 and 324 µg/m³). The
-monitors measured 319, 353 and 342.
+**Example.** For 13 Nov 2025, the cross-validation model (trained without November 2025)
+forecast *Very Poor* air at Alipur, Anand Vihar and R K Puram (224, 227 and 213 µg/m³). The
+monitors measured *Severe*: 319, 353 and 342. It said to move indoors, but underestimated how
+bad the day was.
 
 **Limitations**
 - When testing on past days, the "tomorrow's weather" inputs were the weather that actually
   happened, but the live system only has a forecast. Re-testing with realistic forecast
-  errors added moved the average error from 19.3 to 19.8.
+  errors added moved the average error from 19.3 to 19.8 (a one-off test; its script is not in
+  this repository). The results above are therefore likely a little optimistic.
+- CAMS values in training and testing come from Open-Meteo's archive, not from saved day-ahead
+  forecasts.
 - There is only one stubble-burning season in the data. Satellite fire counts did not
   measurably improve accuracy, so they are used to explain *why* a day will be bad, not as
   a claimed accuracy gain.
@@ -81,8 +88,12 @@ monitors measured 319, 353 and 342.
   6 hours behind, the forecast switches to the nearest real-time monitor that tracks it
   well (correlation of at least 0.6 over the last 30 days), calibrated to the main
   monitor's level, and the site says which monitor was used. If no nearby monitor tracks
-  it that well, the area shows "data unavailable" rather than a guess
+  it that well, the area shows "No current forecast" rather than a guess
   (`scripts/find_backups.py`).
+- No forecast is issued if a monitor has no usable reading in the last 6 hours, or if weather
+  or CAMS inputs are missing. The website stops showing a forecast at 2 PM on its school day.
+  If fire data is missing, the forecast is issued with a note saying so. No email is sent for
+  an area without a forecast, so no email does not mean the air is fine.
 
 ## How it works
 
@@ -109,7 +120,8 @@ flowchart LR
   predictor (`backend/predictor.py`). It matches LightGBM to 12 decimal places, so the
   Lambda needs no ML libraries.
 - **One feature pipeline:** training and the live Lambda call the same code
-  (`backend/features.py`), so the live inputs are computed exactly as in training.
+  (`backend/features.py`). The inputs differ in one way: training used measured weather and
+  full-day fire counts, while the live job has the weather forecast and fires seen by 6 PM.
 - **AWS:** Lambda, EventBridge Scheduler, S3, SNS, API Gateway and Amplify Hosting. The
   backend is defined in `template.yaml` and deployed with the **AWS SAM CLI**, an AWS
   open-source tool.
@@ -131,6 +143,9 @@ flowchart LR
 
 ## Run it yourself
 
+You need both free API keys. `train.py` overwrites `backend/model.json` and the files in
+`model/`.
+
 ```bash
 pip install requests pandas lightgbm scikit-learn
 export OPENAQ_API_KEY=...   # free at explore.openaq.org
@@ -139,6 +154,7 @@ python scripts/fetch_data.py               # data
 python model/build_dataset.py              # features
 python model/train.py                      # train + evaluate
 python backend/forecast_job.py --dry-run   # tonight's real forecast, printed (sends nothing)
+python -m unittest discover tests          # stale and missing data checks
 ```
 
 ### Deploy
