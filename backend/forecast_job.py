@@ -87,13 +87,15 @@ def cams_forecast(lat, lon):
 
 
 def fires_recent(days=9):
-    """Daily fire counts over Punjab+Haryana from NASA FIRMS near-real-time data."""
+    """Daily fire counts over Punjab+Haryana from NASA FIRMS near-real-time data.
+    None if any days could not be downloaded: unknown is not the same as no fires."""
     key = os.environ["FIRMS_MAP_KEY"]
     today = datetime.now(IST).date()
     start = today - timedelta(days=days - 1)
     frames, day = [], start
     while day <= today:
         span = min(5, (today - day).days + 1)
+        got = False
         for src in ("VIIRS_SNPP_NRT", "VIIRS_NOAA20_NRT"):
             try:
                 text = _get(f"https://firms.modaps.eosdis.nasa.gov/api/area/csv/"
@@ -102,11 +104,12 @@ def fires_recent(days=9):
                 continue
             if text.startswith("latitude"):
                 frames.append(pd.read_csv(StringIO(text))[["acq_date"]])
+                got = True
                 break
+        if not got:   # FIRMS also answers errors (bad key, rate limit) with HTTP 200
+            return None
         day += timedelta(days=span)
     idx = pd.date_range(start, today, freq="D")
-    if not frames:
-        return pd.Series(0.0, index=idx)
     counts = pd.concat(frames)["acq_date"].value_counts()
     counts.index = pd.to_datetime(counts.index)
     return counts.reindex(idx).fillna(0.0)
@@ -114,9 +117,11 @@ def fires_recent(days=9):
 
 # ------------------------------------------------------------------ forecast
 def _is_fresh(pm):
-    if pm.empty:
+    # only usable values count: a stream of -999 glitches is not a live monitor
+    good = pm[pd.to_numeric(pm["pm25"], errors="coerce").between(0, 1000, inclusive="neither")]
+    if good.empty:
         return False
-    newest = pd.to_datetime(pm["time"], utc=True).max()
+    newest = pd.to_datetime(good["time"], utc=True).max()
     return (pd.Timestamp.now(tz="UTC") - newest) < pd.Timedelta(hours=STALE_HOURS)
 
 
@@ -132,8 +137,15 @@ def forecast_station(name, cfg, fires):
             pm = bpm.assign(pm25=bpm["pm25"] * b["scale"])
             monitor_note = (f"Main monitor is reporting late, so this uses {b['name']} "
                             f"({b['distance_km']} km away), calibrated to it.")
-    if pm.empty:
+    if not _is_fresh(pm):   # never forecast from old readings
         return {"station": name, "label": cfg["label"], "status": "no_live_data"}
+    notes = [monitor_note] if monitor_note else []
+    if fires is None:
+        notes.append("Crop fire data was unavailable, so this forecast does not include "
+                     "smoke from fires.")
+        no_fire_data, fires = True, pd.Series(dtype=float, index=pd.DatetimeIndex([]))
+    else:
+        no_fire_data = False
     frame = station_frame(name, pm, weather_forecast(cfg["lat"], cfg["lon"]),
                           cams_forecast(cfg["lat"], cfg["lon"]), fires)
     today = pd.Timestamp(datetime.now(IST).date())
@@ -144,6 +156,9 @@ def forecast_station(name, cfg, fires):
     feats = {k: (None if pd.isna(v) else float(v)) for k, v in r.items()
              if k in MODEL.features and k != "station_id"}
     feats["station"] = name
+    # the model would still return a number without these, so refuse here
+    if any(feats.get(k) is None for k in MODEL.features if k.startswith("wx_") or k == "cams_tmr"):
+        return {"station": name, "label": cfg["label"], "status": "no_forecast_inputs"}
     pm_tmr = MODEL.predict(feats)
     return {
         "station": name, "label": cfg["label"], "status": "ok",
@@ -152,16 +167,16 @@ def forecast_station(name, cfg, fires):
         **advice(pm_tmr),
         "today_pm25": None if feats.get("pm_today") is None else round(feats["pm_today"]),
         "cams_pm25": None if feats.get("cams_tmr") is None else round(feats["cams_tmr"]),
-        "fires_last_3_days": int(feats.get("fires_3d") or 0),
+        "fires_last_3_days": None if no_fire_data else int(feats.get("fires_3d") or 0),
         "smoke_wind_from_northwest": bool((feats.get("nw_wind_today") or 0) > 1.5),
-        "monitor_note": monitor_note,
+        "monitor_note": " ".join(notes) or None,
     }
 
 
 def message(f):
     when = datetime.strptime(f["for_date"], "%Y-%m-%d").strftime("%A, %d %b")
     why = []
-    if f["fires_last_3_days"] > 300 and f["smoke_wind_from_northwest"]:
+    if (f["fires_last_3_days"] or 0) > 300 and f["smoke_wind_from_northwest"]:
         why.append(f"{f['fires_last_3_days']} crop fires in Punjab/Haryana in the last 3 days, "
                    "and the wind is carrying smoke towards Delhi.")
     return (
@@ -188,6 +203,7 @@ def run(dry_run=False):
     payload = {"issued_at": datetime.now(IST).isoformat(timespec="minutes"), "forecasts": results}
 
     if dry_run:
+        sys.stdout.reconfigure(encoding="utf-8")   # Hindi text; Windows pipes default to cp1252
         for f in results:
             print(message(f) if f["status"] == "ok" else f"{f['label']}: {f['status']}", "\n")
         return payload
