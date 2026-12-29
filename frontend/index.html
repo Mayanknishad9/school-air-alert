@@ -261,7 +261,7 @@
 
     <section aria-labelledby="acc-h">
       <h2 id="acc-h" data-t="accH">How often it warns you in time</h2>
-      <p class="sub" data-t="accSub">Share of Very Poor and Severe school days (October to January) that each forecast warned about the evening before.</p>
+      <p class="sub" data-t="accSub">Share of Very Poor and Severe days at each monitor (October to January) that each forecast warned about the evening before.</p>
       <div class="bars">
         <div class="bar-row ours">
           <div class="bar-label"><span data-t="accOurs">School Air Alert</span><span>88%</span></div>
@@ -277,10 +277,10 @@
         </div>
       </div>
       <figure class="example">
-        <p data-t="exMain"><b>12 Nov 2025, 6 PM.</b> Forecast for the next school day: Severe at Alipur, Anand Vihar and R K Puram (334, 327, 324 µg/m³).</p>
-        <p data-t="exReal">What the monitors measured: 319, 353 and 342 µg/m³.</p>
+        <p data-t="exMain"><b>12 Nov 2025, 6 PM.</b> Test forecast for the next day: Very Poor at Alipur, Anand Vihar and R K Puram (224, 227, 213 µg/m³), from a model that had not seen that month.</p>
+        <p data-t="exReal">What the monitors measured: 319, 353 and 342 µg/m³ (Severe).</p>
       </figure>
-      <p class="fine" data-t="accFine">Tested on 2,325 school days across 6 Delhi monitors (Feb 2025 – Oct 2026). Each month was forecast by a model that never saw that month. Average error: 19 µg/m³, against 49 for the CAMS global forecast.</p>
+      <p class="fine" data-t="accFine">Tested on 2,325 station-days across 6 Delhi monitors (Feb 2025 – Oct 2026). Each month was forecast by a model that never saw that month. Average error: 19 µg/m³, against 49 for the CAMS global forecast.</p>
     </section>
 
     <section aria-labelledby="how-h">
@@ -335,12 +335,12 @@ const T = {
     scaleH: "What each level means for a school day",
     scaleSub: "PM2.5 averaged over school hours (µg/m³), using India's National Air Quality Index bands.",
     accH: "How often it warns you in time",
-    accSub: "Share of Very Poor and Severe school days (October to January) that each forecast warned about the evening before.",
+    accSub: "Share of Very Poor and Severe days at each monitor (October to January) that each forecast warned about the evening before.",
     accOurs: "School Air Alert", accPersist: "Assuming tomorrow will be like today",
     accCams: "CAMS global forecast (used by many AQI apps)",
-    exMain: "<b>12 Nov 2025, 6 PM.</b> Forecast for the next school day: Severe at Alipur, Anand Vihar and R K Puram (334, 327, 324 µg/m³).",
-    exReal: "What the monitors measured: 319, 353 and 342 µg/m³.",
-    accFine: "Tested on 2,325 school days across 6 Delhi monitors (Feb 2025 – Oct 2026). Each month was forecast by a model that never saw that month. Average error: 19 µg/m³, against 49 for the CAMS global forecast.",
+    exMain: "<b>12 Nov 2025, 6 PM.</b> Test forecast for the next day: Very Poor at Alipur, Anand Vihar and R K Puram (224, 227, 213 µg/m³), from a model that had not seen that month.",
+    exReal: "What the monitors measured: 319, 353 and 342 µg/m³ (Severe).",
+    accFine: "Tested on 2,325 station-days across 6 Delhi monitors (Feb 2025 – Oct 2026). Each month was forecast by a model that never saw that month. Average error: 19 µg/m³, against 49 for the CAMS global forecast.",
     howH: "What happens every evening",
     s1H: "6 PM: the latest readings come in",
     s1: "Today's PM2.5 from CPCB and DPCC monitors, tomorrow's weather forecast, and NASA satellite counts of crop fires in Punjab and Haryana.",
@@ -366,8 +366,8 @@ const T = {
     },
     why: n => `Why: ${n} crop fires in Punjab and Haryana in the last 3 days, and the wind is carrying the smoke towards Delhi.`,
     issued: (t) => `Forecast issued ${t}.`,
-    noneBig: "Tomorrow's forecast comes out at 6 PM.",
-    noneSmall: "Sign up below to get it by email the moment it's ready.",
+    noneBig: "No current forecast for this area.",
+    noneSmall: "This is not an all-clear. Check the air before outdoor activities. New forecasts come out at 6 PM.",
     loadErr: "Couldn't load the forecast. Check your connection and refresh the page.",
     exampleTag: "Example from 12 Nov 2025 (demo data)",
     subSending: "Sending…",
@@ -389,12 +389,12 @@ const T = {
     scaleH: "स्कूल के दिन के लिए हर स्तर का मतलब",
     scaleSub: "स्कूल के समय का औसत PM2.5 (µg/m³), भारत के राष्ट्रीय वायु गुणवत्ता सूचकांक के अनुसार।",
     accH: "यह कितनी बार समय पर चेतावनी देता है",
-    accSub: "अक्टूबर से जनवरी के बहुत खराब और गंभीर स्कूल-दिनों में से कितनों की चेतावनी एक शाम पहले मिली।",
+    accSub: "अक्टूबर से जनवरी के बहुत खराब और गंभीर दिनों में से कितनों की चेतावनी एक शाम पहले मिली।",
     accOurs: "स्कूल एयर अलर्ट", accPersist: "यह मानकर कि कल आज जैसा होगा",
     accCams: "CAMS वैश्विक पूर्वानुमान (कई AQI ऐप इसी का उपयोग करते हैं)",
-    exMain: "<b>12 नवंबर 2025, शाम 6 बजे।</b> अगले स्कूल-दिन का अनुमान: अलीपुर, आनंद विहार और आर के पुरम में गंभीर (334, 327, 324 µg/m³)।",
-    exReal: "मॉनिटरों ने असल में मापा: 319, 353 और 342 µg/m³।",
-    accFine: "दिल्ली के 6 मॉनिटरों के 2,325 स्कूल-दिनों पर परखा गया (फ़रवरी 2025 – अक्टूबर 2026)। हर महीने का अनुमान ऐसे मॉडल ने लगाया जिसने वह महीना कभी नहीं देखा। औसत त्रुटि: 19 µg/m³, CAMS में 49।",
+    exMain: "<b>12 नवंबर 2025, शाम 6 बजे।</b> अगले दिन का परीक्षण अनुमान: अलीपुर, आनंद विहार और आर के पुरम में बहुत खराब (224, 227, 213 µg/m³), ऐसे मॉडल से जिसने वह महीना नहीं देखा था।",
+    exReal: "मॉनिटरों ने असल में मापा: 319, 353 और 342 µg/m³ (गंभीर)।",
+    accFine: "दिल्ली के 6 मॉनिटरों के 2,325 स्टेशन-दिनों पर परखा गया (फ़रवरी 2025 – अक्टूबर 2026)। हर महीने का अनुमान ऐसे मॉडल ने लगाया जिसने वह महीना कभी नहीं देखा। औसत त्रुटि: 19 µg/m³, CAMS में 49।",
     howH: "हर शाम क्या होता है",
     s1H: "शाम 6 बजे: ताज़ा आँकड़े आते हैं",
     s1: "CPCB और DPCC मॉनिटरों से आज का PM2.5, कल का मौसम पूर्वानुमान, और पंजाब-हरियाणा में पराली जलाने की NASA उपग्रह गिनती।",
@@ -419,8 +419,8 @@ const T = {
     },
     why: n => `क्यों: पिछले 3 दिनों में पंजाब और हरियाणा में ${n} जगह पराली जली, और हवा धुएँ को दिल्ली की ओर ला रही है।`,
     issued: (t) => `अनुमान जारी: ${t}`,
-    noneBig: "कल का अनुमान शाम 6 बजे आएगा।",
-    noneSmall: "नीचे साइन अप करें, तैयार होते ही ईमेल पर मिल जाएगा।",
+    noneBig: "इस इलाके का कोई ताज़ा अनुमान नहीं है।",
+    noneSmall: "इसका मतलब यह नहीं कि हवा साफ़ है। बाहरी गतिविधि से पहले हवा जाँचें। नया अनुमान शाम 6 बजे आता है।",
     loadErr: "अनुमान लोड नहीं हो सका। इंटरनेट जाँचें और पेज रीफ़्रेश करें।",
     exampleTag: "12 नवंबर 2025 का उदाहरण (डेमो डेटा)",
     subSending: "भेजा जा रहा है…",
@@ -432,14 +432,14 @@ const T = {
   },
 };
 
-// Shown only with ?demo=1 - the real 6 PM forecast replayed for 12 Nov 2025
+// Shown only with ?demo=1 - cross-validation forecasts made on 12 Nov 2025 (model/cv_predictions.csv),
+// from a model trained without November 2025, using the weather that actually happened
 const DEMO = {
   issued_at: "2025-11-12T18:00+05:30", demo: true,
   forecasts: [
-    { station: "rohini", label: "North Delhi (Alipur monitor)", status: "ok", for_date: "2025-11-13", pm25_school_hours: 334, category: "Severe", fires_last_3_days: 792, smoke_wind_from_northwest: true },
-    { station: "dwarka", label: "South-West Delhi (Vasant Kunj monitor)", status: "ok", for_date: "2025-11-13", pm25_school_hours: 156, category: "Very Poor", fires_last_3_days: 792, smoke_wind_from_northwest: true },
-    { station: "anand_vihar", label: "East Delhi (Anand Vihar)", status: "ok", for_date: "2025-11-13", pm25_school_hours: 327, category: "Severe", fires_last_3_days: 792, smoke_wind_from_northwest: true },
-    { station: "rk_puram", label: "South Delhi (R K Puram)", status: "ok", for_date: "2025-11-13", pm25_school_hours: 324, category: "Severe", fires_last_3_days: 792, smoke_wind_from_northwest: true },
+    { station: "rohini", label: "North Delhi (Alipur monitor)", status: "ok", for_date: "2025-11-13", pm25_school_hours: 224, category: "Very Poor", fires_last_3_days: 792, smoke_wind_from_northwest: true },
+    { station: "anand_vihar", label: "East Delhi (Anand Vihar)", status: "ok", for_date: "2025-11-13", pm25_school_hours: 227, category: "Very Poor", fires_last_3_days: 792, smoke_wind_from_northwest: true },
+    { station: "rk_puram", label: "South Delhi (R K Puram)", status: "ok", for_date: "2025-11-13", pm25_school_hours: 213, category: "Very Poor", fires_last_3_days: 792, smoke_wind_from_northwest: true },
   ],
 };
 
@@ -474,6 +474,14 @@ function fmtIssued(iso) {
   return d.toLocaleString(lang === "hi" ? "hi-IN" : "en-IN", { weekday: "short", hour: "numeric", minute: "2-digit", day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
 }
 
+// A forecast is current only until its school day ends (2 PM IST). Without this, a failed
+// 6 PM run would leave an old "all clear" on screen as if it were tomorrow's.
+function isCurrent(forDate, now = new Date()) {
+  const ist = new Date(now.getTime() + 5.5 * 3600e3).toISOString();
+  const today = ist.slice(0, 10);
+  return forDate > today || (forDate === today && Number(ist.slice(11, 13)) < 14);
+}
+
 function renderDay() {
   const box = $("#day");
   const id = $("#area").value;
@@ -483,7 +491,7 @@ function renderDay() {
   }
   if (!data) return;
   const f = (data.forecasts || []).find(x => x.station === id);
-  if (!f || f.status !== "ok") {
+  if (!f || f.status !== "ok" || !(data.demo || isCurrent(f.for_date))) {
     box.style.removeProperty("--cat"); box.style.removeProperty("--cat-ink");
     box.classList.remove("reveal");
     box.innerHTML = `<div class="empty"><p class="big">${esc(t().noneBig)}</p><p>${esc(t().noneSmall)}</p></div>`;
@@ -596,6 +604,8 @@ async function load() {
   renderDay();
 }
 
+// a tab left open overnight must not keep showing yesterday's forecast
+document.addEventListener("visibilitychange", () => { if (!document.hidden) renderDay(); });
 $("#area").addEventListener("change", e => {
   store.set("area", e.target.value); $("#area2").value = e.target.value; renderDay();
 });
